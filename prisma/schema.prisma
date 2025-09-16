@@ -1,0 +1,76 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/senior_agents_directory/app/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  photo       String?
+  bio         String?
+  specialties String[] // e.g., ["Luxury Homes", "Waterfront", "Golf Communities"]
+  city        String
+  state       String
+  zipCode     String?
+  lat         Float?
+  lng         Float?
+  rating      Float?   @default(4.5)
+  reviewCount Int?     @default(0)
+  isActive    Boolean  @default(true)
+  joinDate    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  properties Property[]
+  
+  @@map("agents")
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  price       Int
+  address     String
+  city        String
+  state       String
+  zipCode     String
+  lat         Float?
+  lng         Float?
+  bedrooms    Int?
+  bathrooms   Int?
+  sqft        Int?
+  propertyType String // "Senior Living", "Luxury Home", "Retirement Community"
+  amenities   String[] // ["Pool", "Golf Course", "Spa", "Concierge"]
+  images      String[] // Array of image URLs
+  isActive    Boolean  @default(true)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  agentId     String
+  agent       Agent    @relation(fields: [agentId], references: [id])
+  
+  @@map("properties")
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  userType  String   // "senior" or "agent"
+  status    String   @default("new") // "new", "contacted", "closed"
+  createdAt DateTime @default(now())
+  
+  @@map("contacts")
+}
